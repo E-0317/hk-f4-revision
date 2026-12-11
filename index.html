@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中四溫書站｜六科小測與弱項分析</title>
+<meta name="description" content="香港中四中文中學：生物、ICT、中文、英文、數學、公民與社會發展科溫書、小測及弱項分析">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#17203a;--mut:#68738c;--line:#e3e8f2;--brand:#3457d5;--brand2:#7c4dff;--ok:#12805c;--bad:#d64545;--warn:#b7791f;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#243b8f,#3457d5 55%,#7c4dff);color:#fff;padding:28px 18px 22px}
+.wrap{max-width:1060px;margin:auto;padding:0 16px}
+header h1{margin:0 0 6px;font-size:clamp(24px,4vw,36px)}header p{margin:0;opacity:.92}
+nav{position:sticky;top:0;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:8px;overflow:auto;padding-top:10px;padding-bottom:10px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;white-space:nowrap}
+button:hover{border-color:var(--brand)}button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.active{background:var(--ink);color:#fff;border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+main{padding:22px 0 60px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px rgba(23,32,58,.04)}
+.card h3{margin:0 0 8px}.mut{color:var(--mut)}.small{font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat b{font-size:28px;display:block}.bar{height:10px;background:#e9edf6;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:99px}
+.tag{display:inline-block;background:#edf1ff;color:var(--brand);border-radius:99px;padding:2px 10px;font-size:13px;margin:2px 4px 2px 0}
+.tag.bad{background:#fdecec;color:var(--bad)}.tag.ok{background:#e6f5ef;color:var(--ok)}.tag.warn{background:#fff4d6;color:var(--warn)}
+.opt{display:block;width:100%;text-align:left;border-radius:12px;padding:13px 15px;margin:9px 0;white-space:normal;line-height:1.5}
+.opt.sel{border-color:var(--brand);background:#edf1ff}.opt.right{border-color:var(--ok);background:#e6f5ef}.opt.wrong{border-color:var(--bad);background:#fdecec}
+.explain{background:#f7f9ff;border-left:4px solid var(--brand);padding:12px 14px;border-radius:8px;line-height:1.7;margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.hidden{display:none}h2{margin:6px 0 14px}.q{font-size:19px;line-height:1.7;font-weight:600}
+ul{line-height:1.8;padding-left:20px}.subj{font-size:30px}
+footer{color:var(--mut);text-align:center;padding:24px;font-size:14px}
+@media(max-width:560px){.q{font-size:17px}header{padding:22px 14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>中四溫書站</h1>
+<p>生物 · ICT · 中文 · 英文 · 數學 · 公民與社會發展 — 溫書、小測，一眼睇清自己弱項</p>
+</div></header>
+<nav><div class="wrap" id="nav">
+<button data-view="home" class="active">主頁</button>
+<button data-view="notes">溫書筆記</button>
+<button data-view="quiz">小測</button>
+<button data-view="analysis">弱項分析</button>
+<button data-view="wrong">錯題簿</button>
+</div></nav>
+<main class="wrap" id="app"></main>
+<footer>學習紀錄只儲存在你部裝置的瀏覽器（localStorage），不會上傳。題目按香港中四程度編寫，課程進度各校略有不同。</footer>
+<script>
+const SUBJECTS={
+ bio:{name:"生物",icon:"🧬",color:"#12805c",desc:"細胞、代謝、遺傳與生態"},
+ ict:{name:"ICT 資訊及通訊科技",icon:"💻",color:"#3457d5",desc:"電腦系統、網絡、程式與數據"},
+ chi:{name:"中國語文",icon:"📜",color:"#b7791f",desc:"文言、修辭、閱讀與寫作"},
+ eng:{name:"English 英文",icon:"🔤",color:"#7c4dff",desc:"Grammar, vocabulary, reading & writing"},
+ math:{name:"數學",icon:"📐",color:"#d64545",desc:"方程、函數、三角與概率"},
+ csd:{name:"公民與社會發展",icon:"🏛️",color:"#0e7c86",desc:"一國兩制、國家發展與全球化"}
+};
+const NOTES={
+bio:[["細胞結構","細胞膜控制物質進出（選擇性滲透）；線粒體進行呼吸作用釋放能量；葉綠體只在植物細胞進行光合作用；細胞核含遺傳物質 DNA。"],
+["酶與代謝","酶是蛋白質催化劑，有專一性；溫度／pH 偏離最適值會降低活性，過高溫令酶變性（denature），形狀改變且不可逆。"],
+["光合與呼吸","光合：二氧化碳＋水 →（光、葉綠素）葡萄糖＋氧。呼吸：葡萄糖＋氧 → 二氧化碳＋水＋能量。限制因子：光強、二氧化碳濃度、溫度。"],
+["遺傳入門","DNA 鹼基配對 A–T、C–G。顯性基因以大寫、隱性以小寫表示；Aa × Aa 後代基因型比例 1 AA : 2 Aa : 1 aa。"]],
+ict:[["數據表示","1 byte = 8 bits；二進制每位是 2 的冪。圖像檔案大小 ≈ 闊 × 高 × 色深（bits）÷ 8 bytes；聲音取決於取樣率與位元深度。"],
+["電腦系統","CPU 包括運算邏輯單元（ALU）與控制單元（CU）；RAM 是揮發性主記憶體，ROM 儲存開機指令；快取（cache）加快存取常用數據。"],
+["網絡與保安","DNS 把域名轉為 IP 地址。保安：強密碼＋雙重認證、加密、提防釣魚電郵／連結、不在公共 Wi-Fi 處理敏感資料。"],
+["試算表、數據庫、程式","試算表 $A$1 是絕對參照，複製公式時不變。數據庫主關鍵字（primary key）唯一識別每筆紀錄。程式：變量、選擇（if）、迴圈（loop）是三大基本結構。"]],
+chi:[["指定文言篇章速記","《論仁、論孝、論君子》：克己復禮為仁、己所不欲勿施於人。《魚我所欲也》：舍生取義。《岳陽樓記》：先天下之憂而憂，後天下之樂而樂。《師說》：師者，所以傳道受業解惑也。《六國論》：弊在賂秦。"],
+["文言字詞","先辨詞性與語境：「之」可作代詞、助詞「的」、或取消句子獨立性；通假字、古今異義、一詞多義是常考點，代入原句驗證最穩陣。"],
+["修辭辨識","比喻（本體＋喻體）、擬人（物具人情）、排比（三個或以上結構相近分句）、誇張、反問（無疑而問）、設問（自問自答）。答題要引原文＋說明效果。"],
+["閱讀與寫作","閱讀：先看題目定位段落，主旨題看首尾段與重複字眼，推論題答案必須有文本證據。寫作：立意先行、首尾呼應、詳略得當，記敘文要有轉折與感悟。"]],
+eng:[["Grammar core","Tenses: present perfect = have/has + past participle (experience/result). Passive = be + past participle. Second conditional: If + past tense, would + verb (unreal present)."],
+["Relative clauses & modals","who (people), which (things), whose (possession), where (places). must = obligation/certainty; might = possibility; should = advice."],
+["Reading skills","Skim for the main idea first, then scan for keywords. Inference answers must be supported by the text — avoid options that are true in real life but not stated."],
+["Writing","One paragraph = one main idea. Start with a topic sentence, support with examples, and link ideas: Firstly, However, Therefore, In conclusion."]],
+math:[["二次方程","ax²+bx+c=0：判別式 Δ=b²−4ac；Δ>0 兩相異實根，Δ=0 重根，Δ<0 無實根。求根公式 x=[−b±√Δ]/(2a)，或因式分解。"],
+["指數與對數","aᵐ·aⁿ=aᵐ⁺ⁿ；(aᵐ)ⁿ=aᵐⁿ；a⁰=1；a⁻ⁿ=1/aⁿ。log 是指數的逆運算：log₁₀100=2；log(ab)=log a+log b。"],
+["三角與坐標","sin=對/斜、cos=鄰/斜、tan=對/鄰；sin²θ+cos²θ=1。斜率 m=(y₂−y₁)/(x₂−x₁)；兩點距離用畢氏定理；平行線斜率相等，垂直線斜率乘積 = −1。"],
+["概率與函數","概率 = 有利結果/總結果（0 至 1）。函數 f(x) 代入數值計算；f(a)=0 表示 (x−a) 是多項式因式（因式定理），餘式定理：除以 (x−a) 的餘數是 f(a)。"]],
+csd:[["一國兩制與基本法","《基本法》1990 年頒布、1997 年 7 月 1 日實施，是香港特區的憲制性文件。「一國」是前提，「兩制」從屬並派生於「一國」；香港實行高度自治、港人治港。"],
+["國家安全","《香港國安法》2020 年 6 月 30 日實施，針對分裂國家、顛覆國家政權、恐怖活動、勾結外國或境外勢力危害國家安全四類罪行。維護國家安全是憲制責任。"],
+["國家發展","改革開放始於 1978 年。粵港澳大灣區包括香港、澳門及廣東九市，推動創新科技與互聯互通。《內地與香港關於建立更緊密經貿關係的安排》（CEPA）促進兩地經貿。"],
+["全球化與可持續發展","全球化帶來貿易、科技與文化交流，同時有貧富差距、環境壓力等挑戰。中國倡導構建人類命運共同體；可持續發展兼顧經濟、社會與環境需要。"]]
+};
+// [subject, topic, difficulty(1-3), question, options, answerIndex, explanation]
+const Q=[
+["bio","細胞",1,"細胞內進行呼吸作用、釋放能量的構造是？",["葉綠體","線粒體","細胞核","液泡"],1,"線粒體是呼吸作用的主要場所，分解葡萄糖釋放能量供細胞活動。"],
+["bio","細胞",1,"細胞膜的主要特性是？",["完全不透水","只讓水通過","選擇性滲透，控制物質進出","只讓蛋白質通過"],2,"細胞膜具選擇性滲透，讓某些物質通過、阻擋另一些物質。"],
+["bio","酶與代謝",2,"酶在過高溫度下失去活性，主要原因是？",["酶被消化","酶變性，活性部位形狀改變","底物消失","酶變成另一種酶"],1,"高溫令酶的蛋白質結構變性，活性部位形狀改變，不能再與底物結合。"],
+["bio","光合與呼吸",1,"光合作用的產物是？",["二氧化碳和水","葡萄糖和氧","澱粉和二氧化碳","氧和水"],1,"二氧化碳＋水 →（光、葉綠素）葡萄糖＋氧。"],
+["bio","光合與呼吸",2,"在強光下增加二氧化碳濃度，光合速率上升，說明此時限制因子是？",["光強","溫度","二氧化碳濃度","水"],2,"增加某因子能提高速率，代表該因子正是當時的限制因子。"],
+["bio","人體系統",1,"紅血球運送氧氣靠哪種物質？",["血小板","血紅蛋白","血漿蛋白","白血球"],1,"血紅蛋白能與氧結合，在肺部載氧、到組織釋放。"],
+["bio","人體系統",2,"進食後血糖上升，哪種激素令血糖下降？",["胰高血糖素","腎上腺素","胰島素","甲狀腺素"],2,"胰島素促進細胞吸收葡萄糖及肝臟儲存糖原，令血糖下降，屬負反饋調節。"],
+["bio","植物生理",2,"植物體內運送水和礦物質的組織是？",["韌皮部","木質部","形成層","表皮"],1,"木質部由根向上運送水和礦物質；韌皮部運送有機養分。"],
+["bio","遺傳",1,"DNA 中與腺嘌呤（A）配對的鹼基是？",["C","G","T","U"],2,"鹼基互補配對：A–T、C–G。"],
+["bio","遺傳",2,"Aa × Aa 的後代中，基因型 aa 的比例是？",["0%","25%","50%","75%"],1,"後代比例 1 AA : 2 Aa : 1 aa，所以 aa 佔 25%。"],
+["bio","生態",1,"生態系統中把有機物分解、令養分循環的是？",["生產者","初級消費者","分解者","頂級消費者"],2,"細菌和真菌等分解者分解動植物遺體，釋放養分回環境。"],
+["bio","生態",2,"食物鏈中上一營養級的能量大約只有下一級的？",["100%","50%","10%","1%"],2,"能量傳遞效率約 10%，其餘以呼吸、排泄、未被吃掉等形式流失。"],
+["ict","數據表示",1,"二進制數 1011 的十進制值是？",["9","11","13","1011"],1,"1011₂ = 8+0+2+1 = 11。"],
+["ict","數據表示",1,"1 byte 等於多少 bits？",["4","8","16","1024"],1,"1 byte = 8 bits。"],
+["ict","數據表示",3,"一幅 800×600、色深 24 bits 的未壓縮圖像，檔案大小約為？",["144 KB","1.44 MB","11.5 MB","480 KB"],1,"800×600×24÷8 = 1,440,000 bytes ≈ 1.44 MB。"],
+["ict","電腦系統",1,"CPU 中負責算術和邏輯運算的部分是？",["控制單元 CU","運算邏輯單元 ALU","暫存器","快取"],1,"ALU 執行運算；CU 負責協調和控制指令執行。"],
+["ict","電腦系統",2,"關於 RAM，下列哪項正確？",["關機後資料仍保留","是揮發性記憶體，關機後資料消失","儲存開機指令","速度比快取快"],1,"RAM 是揮發性的；儲存開機指令的是 ROM。"],
+["ict","網絡",1,"DNS 的功能是？",["加密數據","把域名轉換為 IP 地址","分配 IP 地址","阻擋病毒"],1,"DNS（域名系統）把人類易記的域名翻譯成 IP 地址。"],
+["ict","網絡保安",2,"收到電郵要求點擊連結輸入銀行密碼，最適當做法是？",["立即點擊核實","回覆電郵查詢","不點擊，經官方渠道核實","轉發給朋友"],2,"這是典型釣魚攻擊；應經官方網站／電話核實，切勿經連結輸入密碼。"],
+["ict","試算表",2,"試算表中公式 =$A$1+B1 複製到其他儲存格時，$A$1 屬於？",["相對參照","絕對參照","混合參照","錯誤參照"],1,"欄和列前都有 $，複製時不變，是絕對參照。"],
+["ict","數據庫",2,"數據庫中主關鍵字（primary key）的特點是？",["可以重複","唯一識別每筆紀錄","必須是數字","儲存圖片"],1,"主關鍵字的值必須唯一且不能為空，用來識別每筆紀錄。"],
+["ict","程式編寫",2,"要重複執行一段指令直至條件成立，應使用？",["變量","迴圈（loop）","常數","陣列"],1,"迴圈讓指令重複執行，是程式三大基本結構之一。"],
+["ict","程式編寫",3,"x=3；y=5；x=x+y；y=x-y。執行後 y 的值是？",["3","5","8","2"],0,"x 變成 8，y=8−5=3。"],
+["ict","資訊素養",1,"未經授權複製整首歌曲並上載分享，主要涉及？",["私隱","版權","數碼鴻溝","加密"],1,"未經授權複製和散佈受版權保護的作品屬侵犯版權。"],
+["chi","文言篇章",1,"「己所不欲，勿施於人」出自哪一篇指定文言？",["《岳陽樓記》","《論仁、論孝、論君子》","《師說》","《六國論》"],1,"此句出自《論語》相關篇章，屬《論仁、論孝、論君子》內容。"],
+["chi","文言篇章",1,"《魚我所欲也》的中心思想是？",["及時行樂","舍生取義","孝順父母","勤奮好學"],1,"孟子主張在生命與道義不能兼得時，捨棄生命、選擇道義。"],
+["chi","文言篇章",2,"「先天下之憂而憂，後天下之樂而樂」表達了作者怎樣的情懷？",["隱居避世","憂國憂民、以天下為己任","及時行樂","懷才不遇"],1,"范仲淹在《岳陽樓記》表達以天下為己任的抱負。"],
+["chi","文言篇章",2,"《六國論》認為六國滅亡的主要原因是？",["兵力不足","賂秦（割地賄賂秦國）","君主昏庸","天災頻仍"],1,"蘇洵指出「六國破滅，非兵不利，戰不善，弊在賂秦」。"],
+["chi","文言字詞",2,"「師者，所以傳道受業解惑也」中「受」的意思是？",["接受","教授（通「授」）","受到","忍受"],1,"「受」通「授」，解作教授。"],
+["chi","修辭",1,"「月亮像一面鏡子掛在天上」運用了甚麼修辭？",["擬人","比喻","排比","誇張"],1,"以「鏡子」比喻月亮，有本體和喻體，屬比喻。"],
+["chi","修辭",2,"下列哪句運用了排比？",["他跑得像風一樣快","書是人類進步的階梯","我們要勤奮、要誠實、要勇敢","花兒對我微笑"],2,"三個結構相近的分句並列，屬排比。"],
+["chi","成語詞彙",1,"「負荊請罪」形容？",["背著荊條逃走","主動向人認錯賠罪","忍辱負重","知錯能改但不認錯"],1,"廉頗背荊條向藺相如請罪，比喻主動認錯賠罪。"],
+["chi","成語詞彙",2,"下列哪個成語使用正確？",["他畫蛇添足，把報告寫得更完整","這篇文章文不加點，一氣呵成","他守株待兔，每天努力工作","她胸有成竹地慌張起來"],1,"「文不加點」指寫作一氣呵成、無需修改；其餘用法不當。"],
+["chi","閱讀理解",2,"做推論題時，最可靠的答題依據是？",["個人生活經驗","文本提供的證據","題目選項的長度","作者生平"],1,"推論必須建基於文本證據，不能憑空猜測。"],
+["chi","寫作",1,"記敘文結尾「首尾呼應」的作用是？",["增加字數","使結構完整、深化主題","製造懸念","交代背景"],1,"結尾回應開頭，令文章結構完整並深化主題。"],
+["chi","文言篇章",3,"《廉頗藺相如列傳》中藺相如「完璧歸趙」表現了他的？",["勇武過人","機智勇敢、維護國家尊嚴","謙讓退縮","忠孝兩全"],1,"藺相如憑機智勇氣保全和氏璧並維護趙國尊嚴。"],
+["eng","Grammar",1,"She ___ in Hong Kong since 2020.",["lives","has lived","live","is live"],1,"'Since 2020' shows a period up to now, so use the present perfect: has lived."],
+["eng","Grammar",2,"The report ___ by the team yesterday.",["wrote","was written","writes","has write"],1,"Passive voice: be + past participle. 'Yesterday' needs past tense: was written."],
+["eng","Grammar",2,"If I ___ rich, I would travel around the world.",["am","was","were","be"],2,"Second conditional (unreal present): If + past tense, would + verb. 'Were' is used for all subjects."],
+["eng","Grammar",2,"The student ___ won the prize is my friend.",["which","who","whose","where"],1,"Use 'who' for people in relative clauses."],
+["eng","Grammar",3,"He asked me where I ___.",["live","lived","lives","living"],1,"Reported speech: the tense moves back — 'live' becomes 'lived'."],
+["eng","Vocabulary",1,"Choose the word closest in meaning to 'rapid'.",["slow","fast","weak","quiet"],1,"'Rapid' means fast or quick."],
+["eng","Vocabulary",2,"She is good ___ mathematics and interested ___ science.",["in / in","at / in","at / at","in / at"],1,"Collocations: good at, interested in."],
+["eng","Vocabulary",2,"The new policy will ___ effect next month.",["take","make","do","get"],0,"The fixed phrase is 'take effect', meaning to start to apply."],
+["eng","Reading",2,"Passage: 'Tom studied every day for a month. In the exam, he finished early and smiled.' What can we infer?",["Tom disliked studying","Tom was well prepared","The exam was cancelled","Tom failed the exam"],1,"Daily study + finishing early and smiling suggests he was well prepared."],
+["eng","Reading",2,"When answering inference questions, you should…",["use only your own experience","base your answer on evidence in the text","choose the longest option","guess randomly"],1,"Inference answers must be supported by evidence in the passage."],
+["eng","Writing",1,"A good topic sentence should…",["list every detail","state the main idea of the paragraph","end the essay","ask a question only"],1,"The topic sentence states the paragraph's main idea; details follow."],
+["eng","Writing",2,"Which linking word shows contrast?",["Therefore","However","Firstly","Finally"],1,"'However' introduces a contrasting idea."],
+["math","二次方程",1,"方程 x²−5x+6=0 的解是？",["x=1 或 6","x=2 或 3","x=−2 或 −3","x=5 或 6"],1,"因式分解 (x−2)(x−3)=0，所以 x=2 或 3。"],
+["math","二次方程",2,"二次方程的判別式 Δ<0 表示？",["兩相異實根","重根","無實根","一正一負根"],2,"Δ=b²−4ac；Δ<0 時無實根。"],
+["math","函數",1,"若 f(x)=2x²−3，則 f(2)=？",["1","5","8","13"],1,"f(2)=2(4)−3=5。"],
+["math","指數與對數",1,"2³ × 2⁴ = ？",["2⁷","2¹²","4⁷","2¹"],0,"同底指數相乘，指數相加：2³⁺⁴=2⁷。"],
+["math","指數與對數",2,"log₁₀1000 的值是？",["2","3","10","100"],1,"10³=1000，所以 log₁₀1000=3。"],
+["math","三角",2,"在直角三角形中，sinθ = 3/5，則 cosθ = ？（θ 為銳角）",["3/4","4/5","5/3","5/4"],1,"對邊 3、斜邊 5，鄰邊 =4（畢氏定理），cosθ=4/5。"],
+["math","坐標幾何",1,"通過 (1,2) 和 (3,6) 的直線斜率是？",["1","2","3","4"],1,"斜率 =(6−2)/(3−1)=2。"],
+["math","坐標幾何",2,"兩直線互相垂直，斜率乘積等於？",["1","0","−1","2"],2,"垂直線斜率乘積 = −1。"],
+["math","概率",1,"擲一枚公平骰子，擲出偶數的概率是？",["1/6","1/3","1/2","2/3"],2,"偶數有 2、4、6 共 3 個，概率 =3/6=1/2。"],
+["math","概率",3,"袋中有 3 紅 2 藍球，隨機抽一球是紅球的概率是？",["2/5","3/5","3/2","1/5"],1,"紅球 3 個、總數 5 個，概率 =3/5。"],
+["math","多項式",2,"多項式 x²+3x+2 除以 (x−1) 的餘數是？",["0","2","6","−2"],2,"餘式定理：餘數 = f(1)=1+3+2=6。"],
+["math","百分比",2,"一件貨品原價 $200，加價 10% 後再減價 10%，售價是？",["$200","$198","$202","$180"],1,"200×1.1=220；220×0.9=198。"],
+["csd","一國兩制",1,"《基本法》在哪一年頒布？",["1984","1990","1997","2020"],1,"《基本法》1990 年頒布，1997 年 7 月 1 日實施。"],
+["csd","一國兩制",2,"關於「一國兩制」，下列哪項正確？",["「兩制」是前提","「一國」是前提，「兩制」從屬並派生於「一國」","香港可自行決定政制","兩制地位高於一國"],1,"「一國」是實行「兩制」的前提和基礎。"],
+["csd","國家安全",1,"《香港國安法》在哪一年實施？",["1997","2003","2020","2024"],2,"《香港國安法》2020 年 6 月 30 日公布實施。"],
+["csd","國家安全",2,"下列哪項不屬於《香港國安法》針對的四類罪行？",["分裂國家","顛覆國家政權","恐怖活動","普通盜竊"],3,"四類罪行是分裂國家、顛覆國家政權、恐怖活動、勾結外國或境外勢力危害國家安全。"],
+["csd","國家發展",1,"內地改革開放始於哪一年？",["1949","1978","1997","2001"],1,"改革開放始於 1978 年。"],
+["csd","國家發展",2,"粵港澳大灣區由哪幾部分組成？",["香港、澳門和廣東九市","香港和深圳","廣東全省和香港","香港、澳門和海南"],0,"大灣區包括香港、澳門兩個特區及廣東九個城市。"],
+["csd","國家發展",2,"CEPA 的全稱是？",["內地與香港關於建立更緊密經貿關係的安排","中國與東盟自由貿易協定","粵港澳合作框架協議","一帶一路倡議"],0,"CEPA 促進內地與香港的經貿合作。"],
+["csd","全球化",1,"全球化可能帶來的挑戰包括？",["貿易增加","文化交流","貧富差距和環境壓力","科技傳播"],2,"全球化同時帶來機遇與挑戰，如貧富差距、環境壓力。"],
+["csd","全球化",2,"中國倡導的「人類命運共同體」強調？",["各國各自發展","各國共同發展、合作共贏","軍事同盟","貿易保護"],1,"人類命運共同體倡導和平發展、合作共贏。"],
+["csd","香港社會",1,"香港法治的核心精神包括？",["法律面前人人平等","行政凌駕法律","司法受干預","有法不依"],0,"法治包括法律面前人人平等、司法獨立等原則。"],
+["csd","香港社會",2,"下列哪項是國家的象徵？",["區旗","國旗、國徽、國歌","市花","校徽"],1,"國旗、國徽、國歌是國家象徵和標誌。"],
+["csd","可持續發展",2,"可持續發展需要兼顧哪三方面？",["經濟、社會、環境","軍事、經濟、文化","人口、土地、資金","教育、醫療、交通"],0,"可持續發展兼顧經濟、社會與環境需要。"]
+];
+const $=s=>document.querySelector(s), app=$("#app");
+let store=JSON.parse(localStorage.getItem("hkf4_v1")||'{"attempts":[]}');
+const save=()=>localStorage.setItem("hkf4_v1",JSON.stringify(store));
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function stats(list){const n=list.length,c=list.filter(a=>a.ok).length;return{n,c,pct:n?Math.round(c/n*100):null}}
+function byKey(key){const m={};store.attempts.forEach(a=>{const k=a[key];(m[k]=m[k]||[]).push(a)});return m}
+function weakTopics(min=2){const m={};store.attempts.forEach(a=>{const k=a.subject+"|"+a.topic;(m[k]=m[k]||[]).push(a)});
+ return Object.entries(m).map(([k,v])=>{const[subject,topic]=k.split("|");return{subject,topic,...stats(v)}})
+ .filter(t=>t.n>=min).sort((a,b)=>a.pct-b.pct||b.n-a.n)}
+function wrongIds(){const last={};store.attempts.forEach(a=>last[a.qid]=a.ok);
+ return Object.keys(last).filter(id=>!last[id]).map(Number)}
+function bar(pct){return `<div class="bar"><i style="width:${pct||0}%"></i></div>`}
+function subjectCards(){const m=byKey("subject");
+ return `<div class="grid">${Object.entries(SUBJECTS).map(([k,s])=>{const st=stats(m[k]||[]);
+  return `<div class="card"><div class="subj">${s.icon}</div><h3>${s.name}</h3><p class="mut small">${s.desc}</p>
+  ${bar(st.pct)}<p class="small">${st.n?`已做 ${st.n} 題 · 正確率 <b>${st.pct}%</b>`:"未開始"}</p>
+  <div class="row"><button class="primary" onclick="startQuiz('${k}')">小測</button>
+  <button onclick="showNotes('${k}')">溫書</button></div></div>`}).join("")}</div>`}
+function home(){const st=stats(store.attempts),weak=weakTopics().slice(0,3),wrong=wrongIds().length;
+ app.innerHTML=`<div class="stats">
+ <div class="card stat"><span class="mut">累計答題</span><b>${st.n}</b></div>
+ <div class="card stat"><span class="mut">整體正確率</span><b>${st.pct===null?"—":st.pct+"%"}</b></div>
+ <div class="card stat"><span class="mut">錯題待重做</span><b>${wrong}</b></div>
+ <div class="card stat"><span class="mut">題庫</span><b>${Q.length} 題</b></div></div>
+ ${weak.length?`<div class="card" style="margin-bottom:16px"><h3>⚠️ 目前最弱課題</h3>
+  ${weak.map(t=>`<span class="tag bad">${SUBJECTS[t.subject].name} · ${t.topic}（${t.pct}%）</span>`).join("")}
+  <div class="row" style="margin-top:10px"><button class="primary" onclick="startQuiz('weak')">針對弱項小測</button>
+  ${wrong?`<button onclick="startQuiz('wrong')">重做錯題</button>`:""}</div></div>`:
+  `<div class="card" style="margin-bottom:16px"><h3>由邊度開始？</h3><p class="mut">先做一次跨科小測，系統會按科目和課題記錄表現，自動找出你的弱項。</p>
+  <button class="primary" onclick="startQuiz('mixed')">跨科小測（10 題）</button></div>`}
+ <h2>六科</h2>${subjectCards()}`}
+function showNotes(subj){setNav("notes");const list=subj?[subj]:Object.keys(SUBJECTS);
+ app.innerHTML=`<h2>溫書筆記</h2><div class="row" style="margin-bottom:14px">
+ <button class="${!subj?"active":""}" onclick="showNotes()">全部</button>
+ ${Object.entries(SUBJECTS).map(([k,s])=>`<button class="${subj===k?"active":""}" onclick="showNotes('${k}')">${s.icon} ${s.name}</button>`).join("")}</div>
+ ${list.map(k=>`<h3 style="margin:20px 0 10px">${SUBJECTS[k].icon} ${SUBJECTS[k].name}</h3>
+  <div class="grid">${NOTES[k].map(([t,b])=>`<div class="card"><h3>${t}</h3><p style="line-height:1.75">${b}</p>
+  <button onclick="startQuiz('${k}')">做${SUBJECTS[k].name}小測</button></div>`).join("")}</div>`).join("")}`}
+let quiz=null;
+function startQuiz(mode){setNav("quiz");let pool;
+ if(mode==="mixed")pool=Q.map((q,i)=>i);
+ else if(mode==="wrong")pool=wrongIds();
+ else if(mode==="weak"){const w=weakTopics(1).slice(0,4);const keys=new Set(w.map(t=>t.subject+"|"+t.topic));
+  pool=Q.map((q,i)=>i).filter(i=>keys.has(Q[i][0]+"|"+Q[i][1]));}
+ else pool=Q.map((q,i)=>i).filter(i=>Q[i][0]===mode);
+ if(!pool.length){app.innerHTML=`<div class="card"><h3>暫時冇題目</h3><p class="mut">先做其他小測，累積紀錄後再返嚟。</p>
+  <button class="primary" onclick="startQuiz('mixed')">跨科小測</button></div>`;return}
+ const ids=shuffle(pool).slice(0,Math.min(10,pool.length));
+ quiz={mode,ids,i:0,score:0,answered:false,start:Date.now(),results:[]};renderQ()}
+function quizSetup(){app.innerHTML=`<h2>小測</h2><p class="mut">每份 10 題，即時批改附解釋；表現會自動記入弱項分析。</p>
+ <div class="grid"><div class="card"><h3>🎲 跨科小測</h3><p class="mut small">六科隨機抽題，快速診斷</p>
+ <button class="primary" onclick="startQuiz('mixed')">開始</button></div>
+ <div class="card"><h3>🎯 弱項小測</h3><p class="mut small">集中你正確率最低的課題</p>
+ <button class="primary" onclick="startQuiz('weak')">開始</button></div>
+ <div class="card"><h3>🔁 錯題重做</h3><p class="mut small">重做上次答錯的題目（${wrongIds().length} 題）</p>
+ <button class="primary" onclick="startQuiz('wrong')">開始</button></div></div>
+ <h2 style="margin-top:24px">按科目</h2>${subjectCards()}`}
+function renderQ(){const id=quiz.ids[quiz.i],[subj,topic,diff,q,opts]=Q[id];
+ app.innerHTML=`<div class="card"><div class="row between"><span class="tag">${SUBJECTS[subj].icon} ${SUBJECTS[subj].name}</span>
+ <span class="mut small">第 ${quiz.i+1} / ${quiz.ids.length} 題 · ${"★".repeat(diff)}${"☆".repeat(3-diff)}</span></div>
+ ${bar(Math.round(quiz.i/quiz.ids.length*100))}
+ <p class="q">${esc(q)}</p><p class="mut small">課題：${topic}</p>
+ ${opts.map((o,i)=>`<button class="opt" id="opt${i}" onclick="answer(${i})">${"ABCD"[i]}. ${esc(o)}</button>`).join("")}
+ <div id="fb"></div></div>`}
+function answer(i){if(quiz.answered)return;quiz.answered=true;
+ const id=quiz.ids[quiz.i],[subj,topic,, ,opts,ans,exp]=Q[id],ok=i===ans;
+ if(ok)quiz.score++;
+ quiz.results.push({id,ok});
+ store.attempts.push({qid:id,subject:subj,topic,ok,ts:Date.now()});save();
+ opts.forEach((_,j)=>{const el=$("#opt"+j);el.disabled=true;
+  if(j===ans)el.classList.add("right");else if(j===i)el.classList.add("wrong")});
+ $("#fb").innerHTML=`<div class="explain"><b>${ok?"✅ 答啱！":"❌ 答錯，正確答案是 "+"ABCD"[ans]}</b><br>${esc(exp)}</div>
+ <div class="row" style="margin-top:14px"><button class="primary" onclick="nextQ()">${quiz.i+1<quiz.ids.length?"下一題":"睇結果"}</button></div>`}
+function nextQ(){quiz.i++;quiz.answered=false;
+ if(quiz.i<quiz.ids.length)renderQ();else finishQuiz()}
+function finishQuiz(){const secs=Math.round((Date.now()-quiz.start)/1000),pct=Math.round(quiz.score/quiz.ids.length*100);
+ const wrong=quiz.results.filter(r=>!r.ok);
+ app.innerHTML=`<div class="card" style="text-align:center"><h2>小測完成</h2>
+ <p style="font-size:44px;margin:8px"><b>${quiz.score} / ${quiz.ids.length}</b></p>
+ <p class="mut">正確率 ${pct}% · 用時 ${Math.floor(secs/60)} 分 ${secs%60} 秒</p>
+ <p>${pct>=80?"表現出色，試下跨科或弱項小測保持狀態。":pct>=50?"唔錯，睇返下面錯題解釋，再重做一次。":"唔緊要，先去溫書筆記睇返相關課題，再重做錯題。"}</p>
+ <div class="row" style="justify-content:center"><button class="primary" onclick="startQuiz('${quiz.mode}')">再做一份</button>
+ <button onclick="showView('analysis')">睇弱項分析</button><button onclick="showView('home')">返主頁</button></div></div>
+ ${wrong.length?`<h2 style="margin-top:22px">今次錯題</h2>${wrong.map(r=>{const[subj,topic,,q,,ans,exp]=Q[r.id];
+  return `<div class="card" style="margin-bottom:10px"><span class="tag bad">${SUBJECTS[subj].name} · ${topic}</span>
+  <p class="q" style="font-size:16px">${esc(q)}</p><p>正確答案：<b>${"ABCD"[ans]}</b></p><p class="mut">${esc(exp)}</p></div>`}).join("")}`:""}`}
+function analysis(){const m=byKey("subject"),weak=weakTopics(1);
+ app.innerHTML=`<h2>弱項分析</h2>${store.attempts.length?`
+ <div class="card"><h3>各科正確率</h3>${Object.entries(SUBJECTS).map(([k,s])=>{const st=stats(m[k]||[]);
+  return `<div class="row between"><span>${s.icon} ${s.name}</span><span class="mut small">${st.n?st.pct+"%（"+st.c+"/"+st.n+"）":"未做"}</span></div>${bar(st.pct)}`}).join("")}</div>
+ <div class="card" style="margin-top:14px"><h3>課題表現（由弱至強）</h3>
+ <table><tr><th>科目</th><th>課題</th><th>正確率</th><th>題數</th><th>建議</th></tr>
+ ${weak.map(t=>`<tr><td>${SUBJECTS[t.subject].name}</td><td>${t.topic}</td>
+  <td><span class="tag ${t.pct<50?"bad":t.pct<75?"warn":"ok"}">${t.pct}%</span></td><td>${t.c}/${t.n}</td>
+  <td>${t.pct<50?"先溫筆記再做題":t.pct<75?"多做小測鞏固":"保持"}</td></tr>`).join("")}</table>
+ <div class="row" style="margin-top:14px"><button class="primary" onclick="startQuiz('weak')">針對弱項小測</button>
+ <button onclick="showNotes()">去溫書筆記</button>
+ <button onclick="if(confirm('確定清除所有學習紀錄？')){store={attempts:[]};save();analysis()}">清除紀錄</button></div></div>`
+ :`<div class="card"><p class="mut">未有紀錄。做一次小測後，呢度會按科目和課題列出你的強弱。</p>
+ <button class="primary" onclick="startQuiz('mixed')">跨科小測</button></div>`}`}
+function wrongBook(){const ids=wrongIds();
+ app.innerHTML=`<h2>錯題簿</h2>${ids.length?`<p class="mut">以下題目上次答錯，重做答啱後會自動移走。</p>
+ <button class="primary" onclick="startQuiz('wrong')" style="margin-bottom:14px">重做全部錯題</button>
+ ${ids.map(id=>{const[subj,topic,,q,opts,ans,exp]=Q[id];
+  return `<div class="card" style="margin-bottom:10px"><span class="tag bad">${SUBJECTS[subj].name} · ${topic}</span>
+  <p class="q" style="font-size:16px">${esc(q)}</p><p class="mut small">${opts.map((o,i)=>"ABCD"[i]+". "+esc(o)).join("　")}</p>
+  <details><summary>睇答案與解釋</summary><p>正確答案：<b>${"ABCD"[ans]}</b></p><p class="mut">${esc(exp)}</p></details></div>`}).join("")}`
+ :`<div class="card"><p class="mut">暫時冇錯題，做份小測試下自己。</p>
+ <button class="primary" onclick="startQuiz('mixed')">跨科小測</button></div>`}`}
+function setNav(v){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v))}
+function showView(v){setNav(v);({home,notes:()=>showNotes(),quiz:quizSetup,analysis,wrong:wrongBook})[v]();window.scrollTo(0,0)}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+home();
+</script>
+</body>
+</html>
